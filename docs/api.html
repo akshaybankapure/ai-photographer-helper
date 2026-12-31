@@ -53,6 +53,14 @@
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
 
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .btn:focus-visible { border-radius: 999px; }
+
     .wrap {
       position: relative;
       z-index: 1;
@@ -244,6 +252,12 @@
 
     .endpoint summary::-webkit-details-marker { display: none; }
 
+    /* Drawn inside the row because .endpoint clips anything outside it. */
+    .endpoint summary:focus-visible {
+      outline-offset: -3px;
+      border-radius: var(--radius);
+    }
+
     .endpoint .path {
       font-family: "IBM Plex Mono", monospace;
       font-size: 0.92rem;
@@ -343,6 +357,13 @@
       }
       .grid-2 { grid-template-columns: 1fr; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero, section { animation: none; }
+      .btn, .endpoint { transition: none; }
+      .btn:hover { transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -360,6 +381,7 @@
       </nav>
     </header>
 
+    <main>
     <div class="hero">
       <h1>AI Photographer Helper</h1>
       <p>Analyze photos, get composition and lighting guidance, and manage shoot sessions through a simple REST API.</p>
@@ -462,7 +484,7 @@
             <span class="summary-text">Create a shoot session</span>
           </summary>
           <div class="endpoint-body">
-            <p>Groups analyses and suggestions under a named shoot. Also supports <code>GET</code>, <code>GET /{id}</code>, and <code>DELETE /{id}</code>.</p>
+            <p>Groups analyses and suggestions under a named shoot. Requires a <code>name</code> of up to 120 characters; <code>location</code> and <code>notes</code> are optional. Returns <code>201</code> with the session.</p>
           </div>
         </details>
 
@@ -474,6 +496,17 @@
           </summary>
           <div class="endpoint-body">
             <p>Paginated with <code>limit</code> (1–100, default 20) and optional <code>cursor</code>.</p>
+          </div>
+        </details>
+
+        <details class="endpoint">
+          <summary>
+            <span class="pill pill-get">GET</span>
+            <span class="path">/sessions/{sessionId}</span>
+            <span class="summary-text">Get a session</span>
+          </summary>
+          <div class="endpoint-body">
+            <p>Returns one session with its name, location, notes, creation time, and analysis count. Responds with <code>404</code> if it does not exist.</p>
           </div>
         </details>
 
@@ -532,6 +565,8 @@
         <a class="btn btn-ghost" href="./API.md">docs/API.md</a>
       </div>
     </section>
+
+    </main>
 
     <footer>
       AI Photographer Helper API · v1.0.0
